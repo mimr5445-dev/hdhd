@@ -1,0 +1,64 @@
+{
+  "engineVersion": "0.1.0-stage1",
+  "verifiedAtUtc": "2026-12-16T23:54:05Z",
+  "compiler": "GNU g++ 12.2.0 (-std=c++20 -Wall -Wextra -Wpedantic)",
+  "cmake": "3.25.1",
+  "vulkanHeaders": "1.3.239.0 (libvulkan-dev, Debian 12)",
+  "shaderCompiler": "glslangValidator 12.0.0 + spirv-val (vulkan1.1)",
+  "checks": {
+    "shaders": {
+      "passed": true,
+      "count": 4,
+      "log": [
+        "/app/RWS-ENGINE/shaders/source/skinned_pbr.vert",
+        "[OK] skinned_pbr.vert -> compiled/skinned_pbr.vert.spv (4288 bytes, SPIR-V valid)",
+        "/app/RWS-ENGINE/shaders/source/stage1_triangle.vert",
+        "[OK] stage1_triangle.vert -> compiled/stage1_triangle.vert.spv (2416 bytes, SPIR-V valid)",
+        "/app/RWS-ENGINE/shaders/source/skinned_pbr.frag",
+        "[OK] skinned_pbr.frag -> compiled/skinned_pbr.frag.spv (2372 bytes, SPIR-V valid)",
+        "/app/RWS-ENGINE/shaders/source/stage1_triangle.frag",
+        "[OK] stage1_triangle.frag -> compiled/stage1_triangle.frag.spv (496 bytes, SPIR-V valid)",
+        "Compiled and validated 4 shader(s)."
+      ]
+    },
+    "contentAgnostic": {
+      "passed": true,
+      "filesScanned": 42,
+      "violations": 0,
+      "log": "PASS: Scanned 42 C++ engine files — 0 hardcoded content references found."
+    },
+    "cxxBuild": {
+      "passed": true,
+      "targets": [
+        "librws_core.a",
+        "librws_vulkan.a",
+        "rws_core_tests"
+      ],
+      "warnings": 0
+    },
+    "unitTests": {
+      "passed": true,
+      "passedCount": 10,
+      "totalCount": 10,
+      "log": [
+        "[PASS] 1. Math (Vec3, Quat slerp, Vulkan projection)",
+        "[PASS] 2. Clock (fixed timestep) & MemoryManager (arena)",
+        "[PASS] 3. SceneGraph (hierarchy, cycle guard, generational IDs)",
+        "[PASS] 4. AnimationRuntime (FSM crossfade, slerp, skin palette)",
+        "[PASS] 5. AssetManager (agnostic registry + GLB 2.0 header validation)",
+        "[PASS] 6. Timeline & Simulation (sequential after-chain + seek)",
+        "[PASS] 7. Camera (touch rig + ray), Physics (raycast), Audio (spatial)",
+        "[PASS] 8. ProjectSystem (rws.project.v1 JSON) & ExportSystem (30fps stepper)",
+        "[PASS] 9. Engine & Application lifecycle (NullRenderBackend)",
+        "[PASS] 10. CharacterSystem (generic socket world query)",
+        "",
+        "ALL 10 RWS ENGINE CORE TESTS PASSED."
+      ]
+    },
+    "androidApkBuild": {
+      "passed": false,
+      "status": "pending_cloud_ci",
+      "reason": "Android SDK/NDK and Gradle are not present inside this Linux sandbox. Push RWS-ENGINE/ to GitHub and run .github/workflows/build-rws-android.yml to compile arm64-v8a APK without a PC."
+    }
+  }
+}

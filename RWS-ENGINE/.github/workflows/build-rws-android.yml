@@ -1,0 +1,87 @@
+name: Build RWS Engine Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  host-verify:
+    name: Verify C++20 Core, Shaders & Agnostic Rule
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install host build tools & Vulkan validator
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake g++ glslang-tools spirv-tools libvulkan-dev python3
+
+      - name: Compile & validate GLSL -> SPIR-V shaders
+        run: bash tools/build-tools/compile_shaders.sh
+
+      - name: Verify engine is 100% content-agnostic
+        run: python3 tools/build-tools/check_content_agnostic.py
+
+      - name: Build host C++20 core + VulkanRenderer & run ctest
+        run: |
+          cmake -B build-host -S . -DRWS_BUILD_TESTS=ON -DRWS_CHECK_VULKAN=ON
+          cmake --build build-host -j$(nproc)
+          ctest --test-dir build-host --output-on-failure
+
+  android-apk:
+    name: Build Android arm64-v8a APK
+    needs: host-verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install shader tools & compile SPIR-V into APK assets
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends glslang-tools spirv-tools
+          bash tools/build-tools/compile_shaders.sh
+          mkdir -p android-app/app/src/main/assets/shaders
+          cp shaders/compiled/*.spv android-app/app/src/main/assets/shaders/
+
+      - name: Set up Android SDK & NDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install NDK 27 & CMake 3.22
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.1.12297006" "cmake;3.22.1"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      - name: Build Debug APK (arm64-v8a)
+        working-directory: android-app
+        run: gradle :app:assembleDebug --no-daemon
+
+      - name: Build & Sign Release APK (when keystore secrets are configured)
+        if: ${{ secrets.RWS_KEYSTORE_BASE64 != '' }}
+        working-directory: android-app
+        env:
+          RWS_KEYSTORE_PASSWORD: ${{ secrets.RWS_KEYSTORE_PASSWORD }}
+          RWS_KEY_ALIAS: ${{ secrets.RWS_KEY_ALIAS }}
+          RWS_KEY_PASSWORD: ${{ secrets.RWS_KEY_PASSWORD }}
+        run: |
+          printf '%s' "${{ secrets.RWS_KEYSTORE_BASE64 }}" | base64 -d > app/rws-release.keystore
+          gradle :app:assembleRelease --no-daemon
+
+      - name: Upload APK Artifact (download straight to your phone)
+        uses: actions/upload-artifact@v4
+        with:
+          name: RWS-Engine-arm64-v8a-APK
+          path: |
+            android-app/app/build/outputs/apk/debug/*.apk
+            android-app/app/build/outputs/apk/release/*.apk

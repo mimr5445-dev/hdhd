@@ -1,0 +1,38 @@
+{
+  "schema": "rws.project.v1",
+  "code": "prj.stage1_demo",
+  "title": "مشروع المرحلة الأولى",
+  "fps": 60,
+  "duration": 15,
+  "environmentAsset": "asset.environment.default_stage",
+  "settings": {
+    "renderer": "vulkan",
+    "abi": "arm64-v8a",
+    "shadowMap": 1024,
+    "textureCompression": "ASTC",
+    "gpuSkinning": true
+  },
+  "camera": {
+    "preset": "establishing",
+    "fov": 45
+  },
+  "entities": [
+    {
+      "id": "ent_01",
+      "label": "كيان 01",
+      "type": "character",
+      "assetId": "asset.character.sample_rig_01",
+      "position": [0, 0, 0],
+      "rotationY": 0,
+      "scale": 1,
+      "state": "Idle"
+    }
+  ],
+  "tracks": [
+    { "id": "t1", "kind": "animation", "targetId": "ent_01", "payload": "Idle", "start": 0, "duration": 4 },
+    { "id": "t2", "kind": "animation", "targetId": "ent_01", "payload": "Walk", "start": 4, "duration": 6 },
+    { "id": "t3", "kind": "animation", "targetId": "ent_01", "payload": "Run", "start": 10, "duration": 5 },
+    { "id": "c1", "kind": "camera", "targetId": "main", "payload": "establishing", "start": 0, "duration": 7 },
+    { "id": "c2", "kind": "camera", "targetId": "main", "payload": "closeup", "start": 7, "duration": 8 }
+  ]
+}

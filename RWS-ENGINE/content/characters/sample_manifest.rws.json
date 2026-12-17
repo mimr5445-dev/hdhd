@@ -1,0 +1,14 @@
+{
+  "schema": "rws.asset.v1",
+  "id": "asset.character.sample_rig_01",
+  "type": "character",
+  "displayName": "نموذج هيكل قياسي 01",
+  "source": "characters/sample_rig_01.glb",
+  "license": "CC0-1.0",
+  "description": "مثال لمخطط أصل شخصية محايد عن المحرك. المحرك يقرأ هذا الملف ولا يحتوي اسمه داخل الكود.",
+  "states": {
+    "Idle": "Idle",
+    "Walk": "Walking",
+    "Run": "Running"
+  }
+}
